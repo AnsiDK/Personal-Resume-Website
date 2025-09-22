@@ -1,0 +1,45 @@
+name: Deploy API to Azure Web App (Service Principal)
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "api/**"
+      - ".github/workflows/main_Resume-WebApp.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_VERSION: "8.0.x"
+      PROJECT_PATH: "api/api.csproj"             # <-- set to your actual csproj path
+      PUBLISH_DIR: "${{ runner.temp }}/publish"
+      AZURE_WEBAPP_NAME: "Resume-WebApp"      # <-- e.g., Resume-WebApp
+      RESOURCE_GROUP: "Resume-WebApp_group"      # <-- e.g., rg-resume
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore, Build, Publish
+        run: |
+          dotnet restore "$api/api.csproj"
+          dotnet publish "$api/api.csproj" -c Release -o "$PUBLISH_DIR"
+
+      - name: Login to Azure (Service Principal)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy to Azure Web App
+        run: |
+          az webapp deploy \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$AZURE_WEBAPP_NAME" \
+            --src-path "$PUBLISH_DIR"
