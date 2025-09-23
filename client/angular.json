@@ -28,13 +28,10 @@
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "src/styles.css"
+              "src/styles.scss"
             ],
             "server": "src/main.server.ts",
-            "outputMode": "server",
-            "ssr": {
-              "entry": "src/server.ts"
-            }
+            "outputMode": "static"
           },
           "configurations": {
             "production": {
@@ -93,5 +90,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "f3546ec8-3a90-46b2-aaba-43c8ebe91a81"
   }
 }
